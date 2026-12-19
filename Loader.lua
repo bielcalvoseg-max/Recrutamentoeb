@@ -33,6 +33,15 @@ local function getMe()
     return player.Name
 end
 
+local function copyClipboard(text)
+    if setclipboard then
+        pcall(function() setclipboard(text) end)
+        Rayfield:Notify({Title = "Copiado", Content = text, Duration = 3})
+    else
+        Rayfield:Notify({Title = "Erro", Content = "Executor sem setclipboard", Duration = 3})
+    end
+end
+
 local searchable = {}
 local function reg(label, text)
     table.insert(searchable, {label = label, text = text})
@@ -70,14 +79,14 @@ local Window = Rayfield:CreateWindow({
 local RecTab = Window:CreateTab("Recrutamento", 4483362458)
 local TreTab = Window:CreateTab("Treinamento Físico", 4483362458)
 
--- BUSCA (RECRUTAMENTO)
+-- RECRUTAMENTO — BUSCA
 RecTab:CreateSection("🔍 Buscar comando")
 
 local searchDropdown
 
 RecTab:CreateInput({
     Name = "Buscar comando",
-    PlaceholderText = "Digite (ex: linha verde, regra, fila, marchar...)",
+    PlaceholderText = "Digite (ex: linha verde, regra, fila...)",
     RemoveTextAfterFocusLost = false,
     Callback = function(text)
         if not text or text == "" then
@@ -129,7 +138,7 @@ searchDropdown = RecTab:CreateDropdown({
     end
 })
 
--- APRESENTAÇÃO E REGRAS (7s)
+-- RECRUTAMENTO — APRESENTAÇÃO E REGRAS (7s)
 local SECAO3 = {
     "Meu nick é " .. getMe() .. " e serei o instrutor responsável pelo recrutamento.",
     "REGRAS:",
@@ -208,7 +217,7 @@ for i = 3, #SECAO3 do
     reg("Regra " .. (i - 2) .. " — " .. clean, ruleText)
 end
 
--- COMANDOS GERAIS
+-- RECRUTAMENTO — COMANDOS GERAIS
 RecTab:CreateSection("🎯 Comandos Gerais")
 addButtons(RecTab, {
     { "🚪 Abrir portão — SENTIDO, RECRUTAS!", "SENTIDO, RECRUTAS!" },
@@ -224,7 +233,7 @@ addButtons(RecTab, {
     { "⚠️ ;h Falar sem permissão (-0,5)", ";h Se falar sem a minha permissão, vai perder 0,5 pontos." },
 })
 
--- FRASES RÁPIDAS
+-- RECRUTAMENTO — FRASES RÁPIDAS
 RecTab:CreateSection("💬 Frases Rápidas")
 addButtons(RecTab, {
     { "Não atrapalhem o recrutamento", "Não atrapalhem o recrutamento." },
@@ -243,178 +252,210 @@ addButtons(RecTab, {
     { "Recrutas, em silêncio", "Recrutas, em silêncio!" },
 })
 
--- PARKOUR
+-- RECRUTAMENTO — PARKOUR
 RecTab:CreateSection("🏃 Parkour")
 addButtons(RecTab, {
     { "🏃 Vamos para os parkours", "AGORA VAMOS PARA OS PARKOURS!" },
     { "📋 Fila única (parkour)", "FILA ÚNICA!" },
     { "🚶 Marchem (parkour)", "MARCHEM!" },
-    { "🟢 Instruções — linha verde", ";h Quem eu tocar linha verde." },
-    { "⏱ Instruções — ao timer", ";h Ao timer." },
+    { "🟢 Quem eu tocar linha verde", ";h Quem eu tocar linha verde." },
+    { "🟢 Ao meu disparo", ";h Ao meu disparo." },
 })
 
--- TUTORIAL
+-- RECRUTAMENTO — TUTORIAL E ENCERRAMENTO
 RecTab:CreateSection("👥 Tutorial do Grupo")
 addButtons(RecTab, {
     { "👥 Acompanhem-me até o local", "Acompanhem-me até o local onde explicarei como entrar no grupo." },
 })
 
--- ENCERRAMENTO
 RecTab:CreateSection("🏁 Encerramento")
 addButtons(RecTab, {
     { "🏁 Fim do recrutamento", "O RECRUTAMENTO CHEGOU AO FIM!" },
     { "✅ DISPENSADOS", "DISPENSADOS!" },
 })
 
--- SELEÇÃO DE JOGADOR
-TreTab:CreateSection("👤 Selecionar candidato (servidor)")
+-- TREINAMENTO FÍSICO — LISTA DE PLAYERS (MULTI-SELEÇÃO)
+TreTab:CreateSection("👤 Selecionar candidatos (servidor)")
 
-local selectedPlayer = nil
-local manualPlayer = ""
+local selectedPlayers = {}
 local playerDropdown
 
 local function getPlayersList()
     local list = {}
     for _, p in ipairs(Players:GetPlayers()) do
         if p ~= player then
-            table.insert(list, p.Name)
+            table.insert(list, p.Name) -- username, não DisplayName
         end
     end
     if #list == 0 then table.insert(list, "Nenhum jogador") end
     return list
 end
 
-local function getTarget()
-    if manualPlayer ~= "" then return manualPlayer end
-    if selectedPlayer and selectedPlayer ~= "" and selectedPlayer ~= "Nenhum jogador" then
-        return selectedPlayer
-    end
-    return nil
-end
-
 playerDropdown = TreTab:CreateDropdown({
-    Name = "Jogador no servidor",
+    Name = "Players no servidor (selecione 1 ou mais)",
     Options = getPlayersList(),
-    CurrentOption = {"Nenhum jogador"},
-    MultipleOptions = false,
+    CurrentOption = {},
+    MultipleOptions = true,
     Callback = function(opt)
-        if type(opt) == "table" then opt = opt[1] end
-        selectedPlayer = opt
-        manualPlayer = ""
+        if type(opt) == "table" then
+            selectedPlayers = opt
+        elseif type(opt) == "string" then
+            selectedPlayers = {opt}
+        else
+            selectedPlayers = {}
+        end
     end
 })
 
 TreTab:CreateButton({
-    Name = "🔄 Atualizar lista de jogadores",
+    Name = "🔄 Atualizar lista de players",
     Callback = function()
         local list = getPlayersList()
-        pcall(function() playerDropdown:Refresh(list, selectedPlayer or list[1]) end)
+        local valid = {}
+        for _, name in ipairs(selectedPlayers) do
+            local stillThere = false
+            for _, p in ipairs(list) do
+                if p == name then stillThere = true break end
+            end
+            if stillThere then table.insert(valid, name) end
+        end
+        selectedPlayers = valid
+        pcall(function() playerDropdown:Refresh(list, valid) end)
     end
 })
 
-TreTab:CreateInput({
-    Name = "Ou digitar nick manualmente",
-    PlaceholderText = "Digite o nick e aperte Enter (deixe vazio p/ usar dropdown)",
-    RemoveTextAfterFocusLost = false,
-    Callback = function(text)
-        manualPlayer = text or ""
+TreTab:CreateButton({
+    Name = "📋 Copiar username dos selecionados",
+    Callback = function()
+        if #selectedPlayers == 0 then
+            Rayfield:Notify({Title = "Erro", Content = "Selecione pelo menos 1 player!", Duration = 3})
+            return
+        end
+        local text = table.concat(selectedPlayers, ", ")
+        copyClipboard(text)
     end
 })
 
--- CLONE
+TreTab:CreateButton({
+    Name = "📋 Copiar username de TODOS do servidor",
+    Callback = function()
+        local list = {}
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= player then table.insert(list, p.Name) end
+        end
+        if #list == 0 then
+            Rayfield:Notify({Title = "Erro", Content = "Nenhum outro player no servidor", Duration = 3})
+            return
+        end
+        copyClipboard(table.concat(list, ", "))
+    end
+})
+
+local copySingleDropdown = TreTab:CreateDropdown({
+    Name = "Copiar username individual",
+    Options = getPlayersList(),
+    CurrentOption = {"Selecione..."},
+    MultipleOptions = false,
+    Callback = function(opt)
+        if type(opt) == "table" then opt = opt[1] end
+        if not opt or opt == "Nenhum jogador" or opt == "Selecione..." then return end
+        copyClipboard(opt)
+    end
+})
+
+TreTab:CreateButton({
+    Name = "🔄 Atualizar lista (copiar individual)",
+    Callback = function()
+        local list = getPlayersList()
+        pcall(function() copySingleDropdown:Refresh(list, list[1]) end)
+    end
+})
+
+local function getTargets()
+    if #selectedPlayers == 0 then return nil end
+    return table.concat(selectedPlayers, ", ")
+end
+
+-- TREINAMENTO FÍSICO — CLONE
 TreTab:CreateSection("🧍 Clone do Instrutor")
 
 TreTab:CreateButton({
     Name = "➕ Criar clone (;clone)",
-    Callback = function()
-        send(";clone")
-    end
+    Callback = function() send(";clone") end
 })
 
 TreTab:CreateButton({
     Name = "🗑️ Remover clone (;clr)",
+    Callback = function() send(";clr") end
+})
+
+-- TREINAMENTO FÍSICO — FLUXO
+TreTab:CreateSection("📢 Fluxo do Treinamento")
+
+TreTab:CreateButton({
+    Name = "1. ;h Vamos começar com JJ's. Ao timer.",
     Callback = function()
-        send(";clr")
+        hCmd("Vamos começar com JJ's. Ao timer.")
     end
 })
 
--- APRESENTAÇÃO MANUAL (;h)
-TreTab:CreateSection("📢 Apresentação e Instruções (via ;h — Manual)")
-
-addHButtons(TreTab, {
-    { "1️⃣ ;h Meu nome é... (Apresentação)", "Meu nome é " .. getMe() .. ", vou ser o instrutor de vocês. boa sorte a todos!" },
-    { "2️⃣ ;h Vamos começar com JJ's ao timer", "Vamos começar com JJ's ao timer." },
-    { "3️⃣ ;h PREPARAR PARA MARCHAR!", "PREPARAR PARA MARCHAR!" },
-    { "4️⃣ ;h PREPARAR PRA MACHAR!", "PREPARAR PRA MACHAR!" },
-    { "5️⃣ ;h MARCHEM!", "MARCHEM!" },
-    { "6️⃣ ;h STS CENTRAL!", "STS CENTRAL!" },
-    { "7️⃣ ;h Ao abrir o portão", "Ao abrir o portão, continência a mim. STS a direita." },
-    { "8️⃣ ;h Falar sem permissão (-0,5)", "Se falar sem a minha permissão, vai perder 0,5 pontos." },
-    { "9️⃣ ;h Proibido violão/moto/gracinhas", "Não vou aceitar o uso de violão, moto, e não vou tolerar gracinhas." },
-    { "🔟 ;h Fila atrás do clone", "Assim que terminar o time, faça uma fila atrás do meu clone." },
+TreTab:CreateButton({
+    Name = "2. ;countdown 100",
+    Callback = function()
+        hCmd("Vamos começar com JJ's. Ao timer.")
+        send(";countdown 100")
+    end
 })
 
--- TIMER / COUNTDOWN 100, 120, 180
-TreTab:CreateSection("⏱ Timer / Countdown")
+TreTab:CreateButton({
+    Name = "2. ;countdown 120",
+    Callback = function()
+        hCmd("Vamos começar com JJ's. Ao timer.")
+        send(";countdown 120")
+    end
+})
 
-for _, sec in ipairs({100, 120, 180}) do
+TreTab:CreateButton({
+    Name = "2. ;countdown 180",
+    Callback = function()
+        hCmd("Vamos começar com JJ's. Ao timer.")
+        send(";countdown 180")
+    end
+})
+
+TreTab:CreateButton({
+    Name = "3. ;h Assim que terminar o time, faça uma fila atrás do clone.",
+    Callback = function()
+        hCmd("Assim que terminar o time, faça uma fila atrás do clone.")
+    end
+})
+
+TreTab:CreateButton({
+    Name = "4. ;h STS COBRA!",
+    Callback = function()
+        hCmd("STS COBRA!")
+    end
+})
+
+TreTab:CreateButton({
+    Name = "5. ;h Quem eu tocar linha verde. Ao timer.",
+    Callback = function()
+        hCmd("Quem eu tocar linha verde. Ao timer.")
+    end
+})
+
+for _, sec in ipairs({25, 30, 35, 40, 45}) do
     TreTab:CreateButton({
-        Name = "⏱ ;countdown " .. sec .. "s",
+        Name = "6. ;countdown " .. sec .. "s",
         Callback = function()
-            hCmd("Vamos começar com JJ's ao timer.")
+            hCmd("Quem eu tocar linha verde. Ao timer.")
             send(";countdown " .. sec)
         end
     })
 end
 
--- COMANDOS DE MARCHA (;h)
-TreTab:CreateSection("🚶 Comandos de Marcha / Formação (via ;h)")
-
-addHButtons(TreTab, {
-    { "📋 ;h FILA ÚNICA!", "FILA ÚNICA!" },
-    { "⚡ ;h PREPARAR PARA MARCHAR!", "PREPARAR PARA MARCHAR!" },
-    { "⚡ ;h PREPARAR PRA MACHAR!", "PREPARAR PRA MACHAR!" },
-    { "🚶 ;h MARCHEM!", "MARCHEM!" },
-    { "📏 ;h STS CENTRAL!", "STS CENTRAL!" },
-    { "📏 ;h STS!", "STS!" },
-    { "💬 ;h PPA!", "PPA!" },
-    { "🛑 ;h PAREM!", "PAREM!" },
-    { "🪖 ;h Ao abrir o portão", "Ao abrir o portão, continência a mim. STS a direita." },
-    { "🚫 ;h Proibido violão/moto/gracinhas", "Não vou aceitar o uso de violão, moto, e não vou tolerar gracinhas." },
-    { "⚠️ ;h Falar sem permissão (-0,5)", "Se falar sem a minha permissão, vai perder 0,5 pontos." },
-})
-
--- PARKOUR + TEMPOS
-TreTab:CreateSection("🏃 Parkour + Comandos de Tempo")
-
-addHButtons(TreTab, {
-    { "🏃 ;h Vamos para o parkour", "Vamos para o parkour!" },
-    { "📋 ;h FILA ÚNICA (parkour)", "FILA ÚNICA!" },
-    { "🚶 ;h MARCHEM (parkour)", "MARCHEM!" },
-    { "🟢 ;h Quem eu tocar linha verde", "Quem eu tocar linha verde." },
-    { "⏱ ;h Ao timer", "Ao timer." },
-})
-
-for _, sec in ipairs({60, 100, 120, 180}) do
-    TreTab:CreateButton({
-        Name = "⏱ Parkour — ;countdown " .. sec .. "s",
-        Callback = function()
-            send(";countdown " .. sec)
-        end
-    })
-end
-
-for _, sec in ipairs({60, 120}) do
-    TreTab:CreateButton({
-        Name = "⏱ Parkour — ;time " .. sec .. "s",
-        Callback = function()
-            send(";time " .. sec)
-        end
-    })
-end
-
--- PONTUAÇÃO (TÍTULOS)
-TreTab:CreateSection("🏅 Pontuação do candidato (Títulos)")
+-- TREINAMENTO FÍSICO — TÍTULOS / PONTUAÇÃO (MULTI PLAYER)
+TreTab:CreateSection("🏅 Pontuação / Títulos (Multi-player)")
 
 TreTab:CreateButton({
     Name = "🎖 ;titlek (me) Instrutor",
@@ -424,17 +465,22 @@ TreTab:CreateButton({
 })
 
 local function applyTitle(cmd, pts)
-    local target = getTarget()
-    if not target then
-        Rayfield:Notify({Title = "Erro", Content = "Selecione ou digite um jogador primeiro!", Duration = 3})
+    local targets = getTargets()
+    if not targets then
+        Rayfield:Notify({Title = "Erro", Content = "Selecione pelo menos 1 player na lista!", Duration = 3})
         return
     end
-    if cmd == "titleg" then
-        send(";" .. cmd .. " " .. target .. " " .. tostring(pts) .. " APROVADO!")
+    if pts == "APROVADO!" then
+        send(";" .. cmd .. " " .. targets .. " APROVADO!")
     else
-        send(";" .. cmd .. " " .. target .. " " .. tostring(pts))
+        send(";" .. cmd .. " " .. targets .. " " .. tostring(pts))
     end
 end
+
+TreTab:CreateButton({
+    Name = "🟢 ;titleg — APROVADO!",
+    Callback = function() applyTitle("titleg", "APROVADO!") end
+})
 
 for _, v in ipairs({"0,5", "1,0", "1,5", "2,0", "2,5"}) do
     TreTab:CreateButton({
@@ -450,21 +496,23 @@ for _, v in ipairs({"3,0", "3,5"}) do
     })
 end
 
-TreTab:CreateButton({
-    Name = "🟢 ;titleg 4 APROVADO!",
-    Callback = function() applyTitle("titleg", "4") end
-})
+for _, v in ipairs({"1", "2", "3"}) do
+    TreTab:CreateButton({
+        Name = "⚪ ;title " .. v .. " pts",
+        Callback = function() applyTitle("title", v) end
+    })
+end
 
--- DIVA (ROSA)
-TreTab:CreateSection("🌸 Pontuação DIVA (Título Rosa)")
+-- TREINAMENTO FÍSICO — TÍTULO DIVA (ROSA)
+TreTab:CreateSection("🌸 Título DIVA (Rosa — Multi-player)")
 
 local function applyDiva(pts)
-    local target = getTarget()
-    if not target then
-        Rayfield:Notify({Title = "Erro", Content = "Selecione ou digite um jogador primeiro!", Duration = 3})
+    local targets = getTargets()
+    if not targets then
+        Rayfield:Notify({Title = "Erro", Content = "Selecione pelo menos 1 player na lista!", Duration = 3})
         return
     end
-    send(";titlepk " .. target .. " DIVA [" .. target .. "] " .. pts)
+    send(";titlepk " .. targets .. " DIVA [" .. targets .. "] " .. pts)
 end
 
 for _, v in ipairs({"0,5", "1,0", "1,5", "2,0", "2,5", "3,0", "3,5"}) do
@@ -474,51 +522,44 @@ for _, v in ipairs({"0,5", "1,0", "1,5", "2,0", "2,5", "3,0", "3,5"}) do
     })
 end
 
--- KILL
-TreTab:CreateSection("⚔️ Punição / Kill")
+-- TREINAMENTO FÍSICO — FRASES RÁPIDAS
+TreTab:CreateSection("💬 Frases Rápidas")
 
-TreTab:CreateButton({
-    Name = "💀 ;kill (jogador) — Atrapalhou o treinamento",
-    Callback = function()
-        local target = getTarget()
-        if not target then
-            Rayfield:Notify({Title = "Erro", Content = "Selecione um jogador primeiro!", Duration = 3})
-            return
-        end
-        send(";kill " .. target .. " Atrapalhou o treinamento.")
-    end
+addButtons(TreTab, {
+    { "Diga.", "Diga." },
+    { "Não atrapalhe o treinamento.", "Não atrapalhe o treinamento." },
+    { "Não atrapalhem o treinamento.", "Não atrapalhem o treinamento." },
+    { "Aguarde a sua vez.", "Aguarde a sua vez." },
+    { "Aguarde a autorização.", "Aguarde a autorização para falar ou se movimentar." },
+    { "Silêncio, por favor.", "Silêncio, por favor." },
+    { "Fale somente quando autorizado.", "Fale somente quando autorizado." },
+    { "Mantenham a formação.", "Mantenham a formação." },
+    { "Sem conversas paralelas.", "Sem conversas paralelas." },
+    { "Atenção, recrutas!", "Atenção, recrutas!" },
+    { "Cumpram as ordens.", "Cumpram as ordens sem questionar." },
+    { "Permissão negada.", "Permissão negada." },
+    { "Aguarde o comando do instrutor.", "Aguarde o comando do instrutor." },
+    { "Movimento apenas com autorização.", "Movimento apenas com autorização." },
+    { "Recrutas, em silêncio!", "Recrutas, em silêncio!" },
+    { "Ninguém tem permissão para falar.", "Ninguém tem permissão para falar." },
+    { "Parem!", "Parem!" },
+    { "Voltem ao STS CENTRAL.", "Voltem ao STS CENTRAL." },
+    { "Treinamento encerrado.", "Treinamento encerrado." },
+    { "Treinamento concluído. Até a próxima!", "Treinamento concluído. Até a próxima!" },
 })
 
-TreTab:CreateButton({
-    Name = "💀 ;kill all — Treinamento encerrado.",
-    Callback = function()
-        send(";kill all Treinamento encerrado.")
-    end
-})
-
-TreTab:CreateButton({
-    Name = "💀 ;kill all — Treinamento concluído. Até a próxima!",
-    Callback = function()
-        send(";kill all Treinamento concluído. Até a próxima!")
-    end
-})
-
-reg(";h Meu nome é instrutor", ";h Meu nome é " .. getMe() .. ", vou ser o instrutor de vocês. boa sorte a todos!")
-reg(";h Vamos começar com JJ's ao timer", ";h Vamos começar com JJ's ao timer.")
-reg(";h Fila atrás do clone", ";h Assim que terminar o time, faça uma fila atrás do meu clone.")
-reg(";h PREPARAR PARA MARCHAR!", ";h PREPARAR PARA MARCHAR!")
-reg(";h MARCHEM!", ";h MARCHEM!")
-reg(";h STS CENTRAL!", ";h STS CENTRAL!")
-reg(";h Ao abrir o portão", ";h Ao abrir o portão, continência a mim. STS a direita.")
-reg(";h Proibido violão/moto/gracinhas", ";h Não vou aceitar o uso de violão, moto, e não vou tolerar gracinhas.")
-reg(";h Falar sem permissão (-0,5)", ";h Se falar sem a minha permissão, vai perder 0,5 pontos.")
-reg(";h Quem eu tocar linha verde", ";h Quem eu tocar linha verde.")
-reg(";h Ao timer", ";h Ao timer.")
+reg(";h Quem eu tocar linha verde. Ao meu disparo.", ";h Quem eu tocar linha verde. Ao meu disparo.")
+reg(";h Quem eu tocar linha verde. Ao timer.", ";h Quem eu tocar linha verde. Ao timer.")
+reg(";h Vamos começar com JJ's. Ao timer.", ";h Vamos começar com JJ's. Ao timer.")
+reg(";h Fila atrás do clone", ";h Assim que terminar o time, faça uma fila atrás do clone.")
+reg(";h STS COBRA!", ";h STS COBRA!")
 reg(";clone (criar clone)", ";clone")
 reg(";clr (remover clone)", ";clr")
+reg(";countdown 25", ";countdown 25")
+reg(";countdown 30", ";countdown 30")
+reg(";countdown 35", ";countdown 35")
+reg(";countdown 40", ";countdown 40")
+reg(";countdown 45", ";countdown 45")
 reg(";countdown 100", ";countdown 100")
 reg(";countdown 120", ";countdown 120")
 reg(";countdown 180", ";countdown 180")
-reg(";countdown 60 (parkour)", ";countdown 60")
-reg(";time 60 (parkour)", ";time 60")
-reg(";time 120 (parkour)", ";time 120")
