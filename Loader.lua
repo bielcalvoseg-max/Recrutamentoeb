@@ -1,7 +1,4 @@
--- ============================================================
 -- RECRUTAMENTO & TREINAMENTO FÍSICO — EB DO CAXIAS
--- ============================================================
-
 local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
 local Players = game:GetService("Players")
 local TCS = game:GetService("TextChatService")
@@ -9,7 +6,6 @@ local RS = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
 
 local DELAY_RULES = 7
-local DELAY_OTHER = 10
 
 local function send(text)
     if type(text) ~= "string" or #text == 0 then return end
@@ -33,16 +29,6 @@ local function hCmd(text)
     send(";h " .. text)
 end
 
-local function hCountdown(text, sec)
-    if text and text ~= "" then hCmd(text) end
-    send(";countdown " .. tostring(sec))
-end
-
-local function hTime(text, sec)
-    if text and text ~= "" then hCmd(text) end
-    send(";time " .. tostring(sec))
-end
-
 local function getMe()
     return player.Name
 end
@@ -62,6 +48,16 @@ local function addButtons(tab, list)
     end
 end
 
+local function addHButtons(tab, list)
+    for _, c in ipairs(list) do
+        tab:CreateButton({
+            Name = c[1],
+            Callback = function() hCmd(c[2]) end
+        })
+        reg(c[1], ";h " .. c[2])
+    end
+end
+
 local Window = Rayfield:CreateWindow({
     Name = "EB do Caxias — Painel de Instrução",
     LoadingTitle = "Carregando painel...",
@@ -74,9 +70,7 @@ local Window = Rayfield:CreateWindow({
 local RecTab = Window:CreateTab("Recrutamento", 4483362458)
 local TreTab = Window:CreateTab("Treinamento Físico", 4483362458)
 
--- ============================================================
--- RECRUTAMENTO — BUSCA
--- ============================================================
+-- BUSCA (RECRUTAMENTO)
 RecTab:CreateSection("🔍 Buscar comando")
 
 local searchDropdown
@@ -135,9 +129,7 @@ searchDropdown = RecTab:CreateDropdown({
     end
 })
 
--- ============================================================
--- RECRUTAMENTO — APRESENTAÇÃO E REGRAS (7s)
--- ============================================================
+-- APRESENTAÇÃO E REGRAS (7s)
 local SECAO3 = {
     "Meu nick é " .. getMe() .. " e serei o instrutor responsável pelo recrutamento.",
     "REGRAS:",
@@ -216,9 +208,7 @@ for i = 3, #SECAO3 do
     reg("Regra " .. (i - 2) .. " — " .. clean, ruleText)
 end
 
--- ============================================================
--- RECRUTAMENTO — COMANDOS GERAIS
--- ============================================================
+-- COMANDOS GERAIS
 RecTab:CreateSection("🎯 Comandos Gerais")
 addButtons(RecTab, {
     { "🚪 Abrir portão — SENTIDO, RECRUTAS!", "SENTIDO, RECRUTAS!" },
@@ -229,14 +219,12 @@ addButtons(RecTab, {
     { "💬 PPA!", "PPA!" },
     { "📏 STS!", "STS!" },
     { "📏 STS CENTRAL!", ";h STS CENTRAL!" },
-    { "🪖 ;h Ao abrir o portão (continência)", ";h Ao abrir o portão, prestem continência a mim. O brasão fica à direita." },
+    { "🪖 ;h Ao abrir o portão", ";h Ao abrir o portão, o brasão fica à direita." },
     { "🚫 ;h Proibido violão/moto/gracinhas", ";h Não vou aceitar pegando o violão, moto, e não vou tolerar gracinhas." },
     { "⚠️ ;h Falar sem permissão (-0,5)", ";h Se falar sem a minha permissão, vai perder 0,5 pontos." },
 })
 
--- ============================================================
--- RECRUTAMENTO — FRASES RÁPIDAS
--- ============================================================
+-- FRASES RÁPIDAS
 RecTab:CreateSection("💬 Frases Rápidas")
 addButtons(RecTab, {
     { "Não atrapalhem o recrutamento", "Não atrapalhem o recrutamento." },
@@ -255,9 +243,7 @@ addButtons(RecTab, {
     { "Recrutas, em silêncio", "Recrutas, em silêncio!" },
 })
 
--- ============================================================
--- RECRUTAMENTO — PARKOUR
--- ============================================================
+-- PARKOUR
 RecTab:CreateSection("🏃 Parkour")
 addButtons(RecTab, {
     { "🏃 Vamos para os parkours", "AGORA VAMOS PARA OS PARKOURS!" },
@@ -266,23 +252,20 @@ addButtons(RecTab, {
     { "🟢 Instruções — linha verde (60s ao disparo)", "Quem eu tocar na linha verde terá 60 segundos ao meu disparo para começar. Caiu, recomeça." },
 })
 
--- ============================================================
--- RECRUTAMENTO — TUTORIAL E ENCERRAMENTO
--- ============================================================
+-- TUTORIAL
 RecTab:CreateSection("👥 Tutorial do Grupo")
 addButtons(RecTab, {
     { "👥 Acompanhem-me até o local", "Acompanhem-me até o local onde explicarei como entrar no grupo." },
 })
 
+-- ENCERRAMENTO
 RecTab:CreateSection("🏁 Encerramento")
 addButtons(RecTab, {
     { "🏁 Fim do recrutamento", "O RECRUTAMENTO CHEGOU AO FIM!" },
     { "✅ DISPENSADOS", "DISPENSADOS!" },
 })
 
--- ============================================================
--- TREINAMENTO FÍSICO — SELEÇÃO DE JOGADOR
--- ============================================================
+-- SELEÇÃO DE JOGADOR
 TreTab:CreateSection("👤 Selecionar candidato (servidor)")
 
 local selectedPlayer = nil
@@ -337,9 +320,7 @@ TreTab:CreateInput({
     end
 })
 
--- ============================================================
--- TREINAMENTO FÍSICO — CLONE
--- ============================================================
+-- CLONE
 TreTab:CreateSection("🧍 Clone do Instrutor")
 
 TreTab:CreateButton({
@@ -356,125 +337,26 @@ TreTab:CreateButton({
     end
 })
 
--- ============================================================
--- TREINAMENTO FÍSICO — PROCEDIMENTOS E REGULAMENTO
--- ============================================================
-TreTab:CreateSection("📜 Procedimentos do Treinamento")
+-- APRESENTAÇÃO MANUAL (;h) — SEM AUTO
+TreTab:CreateSection("📢 Apresentação e Instruções (via ;h — Manual)")
 
-for _, c in ipairs({
-    { "📢 ;h Anunciar treinamento no Discord (T-9 e T-10)", "Anunciem o treinamento físico no Discord, seguindo o regulamento T-9 e T-10." },
-    { "🪖 ;h Entrada no jogo / STS CENTRAL + countdown", "Após a entrada no jogo, se redijam ao STS CENTRAL. Em countdown, coloquem a tolerância dita no agendamento; ao terminar, façam o procedimento de entrada." },
-    { "🤸 ;h JJ's conforme a categoria", "Façam os JJ's conforme a categoria." },
-    { "🏃 ;h Levar ao local do parkour", "Após isso, levem os participantes ao local do parkour." },
-    { "🪖 ;h Voltar ao STS CENTRAL", "Depois de todos os percursos, voltem ao STS CENTRAL." },
-    { "🎤 ;h Volvers / texto gramatical / perguntas / cunha", "Façam os Volvers, texto gramatical ou perguntas, e por fim façam a cunha com todos os aprovados." },
-}) do
-    TreTab:CreateButton({
-        Name = c[1],
-        Callback = function() hCmd(c[2]) end
-    })
-end
-
--- ============================================================
--- TREINAMENTO FÍSICO — APRESENTAÇÃO (;h) + AUTO 10s
--- ============================================================
-local TRE_APRESENT = {
-    "Meu nome é " .. getMe() .. ", vou ser o instrutor do treinamento físico.",
-    "Vamos começar com JJ's ao timer.",
-    "Assim que terminar o time, faça uma fila atrás do meu clone.",
-    "PREPARAR PARA MARCHAR!",
-    "MARCHEM!",
-    "STS CENTRAL!",
-    "Ao abrir o portão, prestem continência a mim. O brasão fica à direita.",
-    "Não vou aceitar pegando o violão, moto, e não vou tolerar gracinhas.",
-    "Se falar sem a minha permissão, vai perder 0,5 pontos.",
-}
-
-TreTab:CreateSection("📢 Apresentação e Instruções (via ;h — 10s)")
-
-local treIdx = 1
-local treAuto = false
-local treStatus = TreTab:CreateLabel("Manual: 0/" .. #TRE_APRESENT)
-
-local function setTreStatus(txt)
-    pcall(function() treStatus:Set(txt) end)
-end
-
-TreTab:CreateButton({
-    Name = "▶ Iniciar AUTO ;h (" .. DELAY_OTHER .. "s por frase)",
-    Callback = function()
-        if treAuto then return end
-        treAuto = true
-        treIdx = 1
-        task.spawn(function()
-            for i = 1, #TRE_APRESENT do
-                if not treAuto then break end
-                hCmd(TRE_APRESENT[i])
-                treIdx = i + 1
-                setTreStatus(string.format("Auto: %d/%d — próxima em %ds", i, #TRE_APRESENT, DELAY_OTHER))
-                task.wait(DELAY_OTHER)
-            end
-            treAuto = false
-            setTreStatus(string.format("Concluído: %d/%d", #TRE_APRESENT, #TRE_APRESENT))
-        end)
-    end
+addHButtons(TreTab, {
+    { "1️⃣ ;h Meu nome é... (Apresentação)", "Meu nome é " .. getMe() .. ", vou ser o instrutor do treinamento físico." },
+    { "2️⃣ ;h Vamos começar com JJ's ao timer", "Vamos começar com JJ's ao timer." },
+    { "3️⃣ ;h Assim que terminar o time, fila atrás do clone", "Assim que terminar o time, faça uma fila atrás do meu clone." },
+    { "4️⃣ ;h PREPARAR PARA MARCHAR!", "PREPARAR PARA MARCHAR!" },
+    { "5️⃣ ;h PREPARAR PRA MACHAR!", "PREPARAR PRA MACHAR!" },
+    { "6️⃣ ;h MARCHEM!", "MARCHEM!" },
+    { "7️⃣ ;h STS CENTRAL!", "STS CENTRAL!" },
+    { "8️⃣ ;h Ao abrir o portão (brasão à direita)", "Ao abrir o portão, o brasão fica à direita." },
+    { "9️⃣ ;h Proibido violão/moto/gracinhas", "Não vou aceitar pegando o violão, moto, e não vou tolerar gracinhas." },
+    { "🔟 ;h Falar sem permissão (-0,5)", "Se falar sem a minha permissão, vai perder 0,5 pontos." },
 })
 
-TreTab:CreateButton({
-    Name = "■ Parar AUTO ;h",
-    Callback = function()
-        treAuto = false
-        setTreStatus(string.format("Parado em: %d/%d", treIdx - 1, #TRE_APRESENT))
-    end
-})
-
-TreTab:CreateButton({
-    Name = "✏ Próxima frase (manual ;h)",
-    Callback = function()
-        if treAuto then
-            setTreStatus("Pare o AUTO antes.")
-            return
-        end
-        if treIdx > #TRE_APRESENT then treIdx = 1 end
-        hCmd(TRE_APRESENT[treIdx])
-        treIdx = treIdx + 1
-        setTreStatus(string.format("Manual: %d/%d", treIdx - 1, #TRE_APRESENT))
-    end
-})
-
-TreTab:CreateButton({
-    Name = "↺ Reiniciar apresentação",
-    Callback = function()
-        treAuto = false
-        treIdx = 1
-        setTreStatus("Manual: 0/" .. #TRE_APRESENT)
-    end
-})
-
--- ============================================================
--- TREINAMENTO FÍSICO — JJ'S POR CATEGORIA (ATÉ PRAÇAS ESPECIAIS)
--- ============================================================
-TreTab:CreateSection("🤸 JJ's / Polichinelos por Categoria")
-
-for _, c in ipairs({
-    { "🟢 Praças — 50-75 JJ's (100s)", "Praças: 50 a 75 JJ's.", 100 },
-    { "🟢 Graduados — 100-125 JJ's (150s)", "Graduados: 100 a 125 JJ's.", 150 },
-    { "🟢 Praças Especiais — 100-130 JJ's (150s)", "Praças Especiais: 100 a 130 JJ's.", 150 },
-}) do
-    TreTab:CreateButton({
-        Name = c[1],
-        Callback = function()
-            hCountdown(c[2], c[3])
-        end
-    })
-end
-
--- ============================================================
--- TREINAMENTO FÍSICO — TIMER / COUNTDOWN GERAL
--- ============================================================
+-- TIMER / COUNTDOWN 100, 120, 180
 TreTab:CreateSection("⏱ Timer / Countdown")
 
-for _, sec in ipairs({100, 120, 150, 180}) do
+for _, sec in ipairs({100, 120, 180}) do
     TreTab:CreateButton({
         Name = "⏱ ;countdown " .. sec .. "s",
         Callback = function()
@@ -484,12 +366,10 @@ for _, sec in ipairs({100, 120, 150, 180}) do
     })
 end
 
--- ============================================================
--- TREINAMENTO FÍSICO — COMANDOS DE MARCHA (;h)
--- ============================================================
+-- COMANDOS DE MARCHA (;h)
 TreTab:CreateSection("🚶 Comandos de Marcha / Formação (via ;h)")
 
-for _, c in ipairs({
+addHButtons(TreTab, {
     { "📋 ;h FILA ÚNICA!", "FILA ÚNICA!" },
     { "⚡ ;h PREPARAR PARA MARCHAR!", "PREPARAR PARA MARCHAR!" },
     { "⚡ ;h PREPARAR PRA MACHAR!", "PREPARAR PRA MACHAR!" },
@@ -498,109 +378,22 @@ for _, c in ipairs({
     { "📏 ;h STS!", "STS!" },
     { "💬 ;h PPA!", "PPA!" },
     { "🛑 ;h PAREM!", "PAREM!" },
-    { "🪖 ;h Ao abrir o portão (continência)", "Ao abrir o portão, prestem continência a mim. O brasão fica à direita." },
+    { "🪖 ;h Ao abrir o portão", "Ao abrir o portão, o brasão fica à direita." },
     { "🚫 ;h Proibido violão/moto/gracinhas", "Não vou aceitar pegando o violão, moto, e não vou tolerar gracinhas." },
     { "⚠️ ;h Falar sem permissão (-0,5)", "Se falar sem a minha permissão, vai perder 0,5 pontos." },
-}) do
-    TreTab:CreateButton({
-        Name = c[1],
-        Callback = function() hCmd(c[2]) end
-    })
-end
+})
 
--- ============================================================
--- TREINAMENTO FÍSICO — PARKOUR POR PERCURSO E CATEGORIA
--- ============================================================
-TreTab:CreateSection("🏃 Parkour — 1º ao 5º Percurso (Praças, Graduados, Praças Especiais)")
+-- PARKOUR + TEMPOS
+TreTab:CreateSection("🏃 Parkour + Comandos de Tempo")
 
-local percursoData = {
-    {
-        nome = "1º Percurso",
-        aviso = "",
-        pracas = {30, 25},
-        graduados = {25, 20},
-        especiais = {25, 20},
-    },
-    {
-        nome = "2º Percurso",
-        aviso = "Aviso: precisa cair pela plataforma com quadrado vermelho.",
-        pracas = {35, 30},
-        graduados = {30, 25},
-        especiais = {30, 25},
-    },
-    {
-        nome = "3º Percurso",
-        aviso = "Aviso: precisa cair pela plataforma com quadrado vermelho.",
-        pracas = {35, 30},
-        graduados = {30, 25},
-        especiais = {30, 25},
-    },
-    {
-        nome = "4º Percurso",
-        aviso = "",
-        pracas = {25, 20},
-        graduados = {20, 15},
-        especiais = {20, 15},
-    },
-    {
-        nome = "5º Percurso",
-        aviso = "",
-        pracas = {30, 35},
-        graduados = {25, 30},
-        especiais = {25, 30},
-    },
-}
-
-for _, p in ipairs(percursoData) do
-    local prefix = p.nome
-    if p.aviso ~= "" then
-        prefix = prefix .. " (" .. p.aviso .. ")"
-    end
-
-    TreTab:CreateButton({
-        Name = "🟢 " .. p.nome .. " — Praças (" .. p.pracas[1] .. "s/" .. p.pracas[2] .. "s)",
-        Callback = function()
-            local txt = p.nome .. " — Praças: " .. p.pracas[1] .. "s a " .. p.pracas[2] .. "s."
-            if p.aviso ~= "" then txt = txt .. " " .. p.aviso end
-            hCmd(txt)
-            send(";countdown " .. tostring(p.pracas[1]))
-        end
-    })
-    TreTab:CreateButton({
-        Name = "🟢 " .. p.nome .. " — Graduados (" .. p.graduados[1] .. "s/" .. p.graduados[2] .. "s)",
-        Callback = function()
-            local txt = p.nome .. " — Graduados: " .. p.graduados[1] .. "s a " .. p.graduados[2] .. "s."
-            if p.aviso ~= "" then txt = txt .. " " .. p.aviso end
-            hCmd(txt)
-            send(";countdown " .. tostring(p.graduados[1]))
-        end
-    })
-    TreTab:CreateButton({
-        Name = "🟢 " .. p.nome .. " — Praças Especiais (" .. p.especiais[1] .. "s/" .. p.especiais[2] .. "s)",
-        Callback = function()
-            local txt = p.nome .. " — Praças Especiais: " .. p.especiais[1] .. "s a " .. p.especiais[2] .. "s."
-            if p.aviso ~= "" then txt = txt .. " " .. p.aviso end
-            hCmd(txt)
-            send(";countdown " .. tostring(p.especiais[1]))
-        end
-    })
-end
-
-TreTab:CreateSection("🏃 Comandos de Parkour + Tempos Avulsos")
-
-for _, c in ipairs({
+addHButtons(TreTab, {
     { "🏃 ;h Vamos para o parkour", "Vamos para o parkour!" },
     { "📋 ;h FILA ÚNICA (parkour)", "FILA ÚNICA!" },
     { "🚶 ;h MARCHEM (parkour)", "MARCHEM!" },
     { "🟢 ;h Instruções linha verde (60s)", "Quem eu tocar na linha verde terá 60 segundos ao meu disparo para começar. Caiu, recomeça." },
-}) do
-    TreTab:CreateButton({
-        Name = c[1],
-        Callback = function() hCmd(c[2]) end
-    })
-end
+})
 
-for _, sec in ipairs({15, 20, 25, 30, 35, 60, 100, 120, 150, 180}) do
+for _, sec in ipairs({60, 100, 120, 180}) do
     TreTab:CreateButton({
         Name = "⏱ Parkour — ;countdown " .. sec .. "s",
         Callback = function()
@@ -609,7 +402,7 @@ for _, sec in ipairs({15, 20, 25, 30, 35, 60, 100, 120, 150, 180}) do
     })
 end
 
-for _, sec in ipairs({15, 20, 25, 30, 35, 60, 120}) do
+for _, sec in ipairs({60, 120}) do
     TreTab:CreateButton({
         Name = "⏱ Parkour — ;time " .. sec .. "s",
         Callback = function()
@@ -618,25 +411,7 @@ for _, sec in ipairs({15, 20, 25, 30, 35, 60, 120}) do
     })
 end
 
--- ============================================================
--- TREINAMENTO FÍSICO — PONTUAÇÕES MÍNIMAS E MÁXIMAS
--- ============================================================
-TreTab:CreateSection("🏅 Pontuações Mínimas (Máx: 9)")
-
-for _, c in ipairs({
-    { "🟢 Praças — mínimo 3 pts", ";h Pontuação mínima para Praças: 3 pontos (máximo 9)." },
-    { "🟢 Graduados — mínimo 4 pts", ";h Pontuação mínima para Graduados: 4 pontos (máximo 9)." },
-    { "🟢 Praças Especiais — mínimo 4,5 pts", ";h Pontuação mínima para Praças Especiais: 4,5 pontos (máximo 9)." },
-}) do
-    TreTab:CreateButton({
-        Name = c[1],
-        Callback = function() send(c[2]) end
-    })
-end
-
--- ============================================================
--- TREINAMENTO FÍSICO — PONTUAÇÃO (TÍTULOS COLORIDOS)
--- ============================================================
+-- PONTUAÇÃO (TÍTULOS)
 TreTab:CreateSection("🏅 Pontuação do candidato (Títulos)")
 
 TreTab:CreateButton({
@@ -666,17 +441,10 @@ for _, v in ipairs({"0,5", "1,0", "1,5", "2,0", "2,5"}) do
     })
 end
 
-for _, v in ipairs({"3,0", "3,5", "4,0", "4,5", "5,0"}) do
+for _, v in ipairs({"3,0", "3,5"}) do
     TreTab:CreateButton({
         Name = "🟠 ;titleo " .. v .. " pts",
         Callback = function() applyTitle("titleo", v) end
-    })
-end
-
-for _, v in ipairs({"5,5", "6,0", "6,5", "7,0", "7,5", "8,0", "8,5", "9,0"}) do
-    TreTab:CreateButton({
-        Name = "🟢 ;titleg " .. v .. " pts",
-        Callback = function() applyTitle("titleg", v) end
     })
 end
 
@@ -685,12 +453,7 @@ TreTab:CreateButton({
     Callback = function() applyTitle("titleg", "4") end
 })
 
-TreTab:CreateButton({
-    Name = "🟢 ;titleg 4,5 APROVADO! (Praças Especiais)",
-    Callback = function() applyTitle("titleg", "4,5") end
-})
-
--- Rosa / DIVA
+-- DIVA (ROSA)
 TreTab:CreateSection("🌸 Pontuação DIVA (Título Rosa)")
 
 local function applyDiva(pts)
@@ -702,17 +465,15 @@ local function applyDiva(pts)
     send(";titlepk " .. target .. " DIVA [" .. target .. "] " .. pts)
 end
 
-for _, v in ipairs({"0,5", "1,0", "1,5", "2,0", "2,5", "3,0", "3,5", "4,0", "4,5", "5,0"}) do
+for _, v in ipairs({"0,5", "1,0", "1,5", "2,0", "2,5", "3,0", "3,5"}) do
     TreTab:CreateButton({
         Name = "🌸 ;titlepk DIVA [" .. v .. "]",
         Callback = function() applyDiva(v) end
     })
 end
 
--- ============================================================
--- TREINAMENTO FÍSICO — KILL / PUNIÇÃO / ALERTAS / REGULAMENTO
--- ============================================================
-TreTab:CreateSection("⚔️ Punição / Kill / Alertas e Regulamento")
+-- KILL
+TreTab:CreateSection("⚔️ Punição / Kill")
 
 TreTab:CreateButton({
     Name = "💀 ;kill (jogador) — Atrapalhou o treinamento",
@@ -740,42 +501,20 @@ TreTab:CreateButton({
     end
 })
 
-for _, c in ipairs({
-    { "⚠️ Alerta IV — Rebaixamento", "Alerta IV: Rebaixamento." },
-    { "⚠️ Alerta V — Demissão (Expulsão do Oficialato)", "Alerta V: Demissão (Expulsão do Oficialato)." },
-    { "⚠️ Alerta VI — Exílio do grupo/jogo/Discord", "Alerta VI: Exílio do grupo/jogo/Discord." },
-    { "📜 T-01 — Sem app de comunicação verificado: Alerta IV", "T-01: Obrigatório ter o aplicativo de comunicação utilizado entre os membros militares (seja verificado) para realizar um treinamento. Descumprimento: Alerta IV (rebaixamento)." },
-    { "📜 T-02 — Oficial saiu sem justificativa", "T-02: Caso o Oficial saia sem justificativa." },
-    { "📜 Reincidência — Rebaixamento", "Em conclusão, na hipótese de reincidência do instrutor em infração tipificada neste regulamento, a sanção disciplinar será agravada. Rebaixamento." },
-}) do
-    TreTab:CreateButton({
-        Name = c[1],
-        Callback = function() hCmd(c[2]) end
-    })
-end
-
--- ============================================================
--- REGISTRAR COMANDOS NA BUSCA
--- ============================================================
-reg(";h Meu nome é instrutor", TRE_APRESENT[1])
-reg(";h Vamos começar com JJ's ao timer", TRE_APRESENT[2])
-reg(";h Fila atrás do clone", TRE_APRESENT[3])
-reg(";h PREPARAR PARA MARCHAR!", TRE_APRESENT[4])
-reg(";h MARCHEM!", TRE_APRESENT[5])
-reg(";h STS CENTRAL!", TRE_APRESENT[6])
-reg(";h Ao abrir o portão (continência)", TRE_APRESENT[7])
-reg(";h Proibido violão/moto/gracinhas", TRE_APRESENT[8])
-reg(";h Falar sem permissão (-0,5)", TRE_APRESENT[9])
+reg(";h Meu nome é instrutor", ";h Meu nome é " .. getMe() .. ", vou ser o instrutor do treinamento físico.")
+reg(";h Vamos começar com JJ's ao timer", ";h Vamos começar com JJ's ao timer.")
+reg(";h Fila atrás do clone", ";h Assim que terminar o time, faça uma fila atrás do meu clone.")
+reg(";h PREPARAR PARA MARCHAR!", ";h PREPARAR PARA MARCHAR!")
+reg(";h MARCHEM!", ";h MARCHEM!")
+reg(";h STS CENTRAL!", ";h STS CENTRAL!")
+reg(";h Ao abrir o portão", ";h Ao abrir o portão, o brasão fica à direita.")
+reg(";h Proibido violão/moto/gracinhas", ";h Não vou aceitar pegando o violão, moto, e não vou tolerar gracinhas.")
+reg(";h Falar sem permissão (-0,5)", ";h Se falar sem a minha permissão, vai perder 0,5 pontos.")
 reg(";clone (criar clone)", ";clone")
 reg(";clr (remover clone)", ";clr")
-reg(";h Procedimentos do treinamento", "Façam os Volvers, texto gramatical ou perguntas, e por fim façam a cunha com todos os aprovados.")
-reg(";h JJ Praças 50-75 (100s)", "Praças: 50 a 75 JJ's.")
-reg(";h JJ Graduados 100-125 (150s)", "Graduados: 100 a 125 JJ's.")
-reg(";h JJ Praças Especiais 100-130 (150s)", "Praças Especiais: 100 a 130 JJ's.")
-reg(";h Pontuação mínima Praças (3)", "Pontuação mínima para Praças: 3 pontos (máximo 9).")
-reg(";h Pontuação mínima Graduados (4)", "Pontuação mínima para Graduados: 4 pontos (máximo 9).")
-reg(";h Pontuação mínima Praças Especiais (4,5)", "Pontuação mínima para Praças Especiais: 4,5 pontos (máximo 9).")
-reg(";h Alerta IV / V / VI", "Alerta IV: Rebaixamento. Alerta V: Demissão. Alerta VI: Exílio.")
-reg(";h T-01 / T-02", "T-01: App de comunicação verificado obrigatório. T-02: Saída sem justificativa.")
-
-print("[EB Caxias] Painel carregado com sucesso!")
+reg(";countdown 100", ";countdown 100")
+reg(";countdown 120", ";countdown 120")
+reg(";countdown 180", ";countdown 180")
+reg(";countdown 60 (parkour)", ";countdown 60")
+reg(";time 60 (parkour)", ";time 60")
+reg(";time 120 (parkour)", ";time 120")
