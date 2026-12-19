@@ -219,8 +219,8 @@ addButtons(RecTab, {
     { "💬 PPA!", "PPA!" },
     { "📏 STS!", "STS!" },
     { "📏 STS CENTRAL!", ";h STS CENTRAL!" },
-    { "🪖 ;h Ao abrir o portão", ";h Ao abrir o portão, o brasão fica à direita." },
-    { "🚫 ;h Proibido violão/moto/gracinhas", ";h Não vou aceitar pegando o violão, moto, e não vou tolerar gracinhas." },
+    { "🪖 ;h Ao abrir o portão", ";h Ao abrir o portão, continência a mim. STS a direita." },
+    { "🚫 ;h Proibido violão/moto/gracinhas", ";h Não vou aceitar o uso de violão, moto, e não vou tolerar gracinhas." },
     { "⚠️ ;h Falar sem permissão (-0,5)", ";h Se falar sem a minha permissão, vai perder 0,5 pontos." },
 })
 
@@ -249,7 +249,8 @@ addButtons(RecTab, {
     { "🏃 Vamos para os parkours", "AGORA VAMOS PARA OS PARKOURS!" },
     { "📋 Fila única (parkour)", "FILA ÚNICA!" },
     { "🚶 Marchem (parkour)", "MARCHEM!" },
-    { "🟢 Instruções — linha verde (60s ao disparo)", "Quem eu tocar na linha verde terá 60 segundos ao meu disparo para começar. Caiu, recomeça." },
+    { "🟢 Instruções — linha verde", ";h Quem eu tocar linha verde." },
+    { "⏱ Instruções — ao timer", ";h Ao timer." },
 })
 
 -- TUTORIAL
@@ -337,20 +338,20 @@ TreTab:CreateButton({
     end
 })
 
--- APRESENTAÇÃO MANUAL (;h) — SEM AUTO
+-- APRESENTAÇÃO MANUAL (;h)
 TreTab:CreateSection("📢 Apresentação e Instruções (via ;h — Manual)")
 
 addHButtons(TreTab, {
-    { "1️⃣ ;h Meu nome é... (Apresentação)", "Meu nome é " .. getMe() .. ", vou ser o instrutor do treinamento físico." },
+    { "1️⃣ ;h Meu nome é... (Apresentação)", "Meu nome é " .. getMe() .. ", vou ser o instrutor de vocês. boa sorte a todos!" },
     { "2️⃣ ;h Vamos começar com JJ's ao timer", "Vamos começar com JJ's ao timer." },
-    { "3️⃣ ;h Assim que terminar o time, fila atrás do clone", "Assim que terminar o time, faça uma fila atrás do meu clone." },
-    { "4️⃣ ;h PREPARAR PARA MARCHAR!", "PREPARAR PARA MARCHAR!" },
-    { "5️⃣ ;h PREPARAR PRA MACHAR!", "PREPARAR PRA MACHAR!" },
-    { "6️⃣ ;h MARCHEM!", "MARCHEM!" },
-    { "7️⃣ ;h STS CENTRAL!", "STS CENTRAL!" },
-    { "8️⃣ ;h Ao abrir o portão (brasão à direita)", "Ao abrir o portão, o brasão fica à direita." },
-    { "9️⃣ ;h Proibido violão/moto/gracinhas", "Não vou aceitar pegando o violão, moto, e não vou tolerar gracinhas." },
-    { "🔟 ;h Falar sem permissão (-0,5)", "Se falar sem a minha permissão, vai perder 0,5 pontos." },
+    { "3️⃣ ;h PREPARAR PARA MARCHAR!", "PREPARAR PARA MARCHAR!" },
+    { "4️⃣ ;h PREPARAR PRA MACHAR!", "PREPARAR PRA MACHAR!" },
+    { "5️⃣ ;h MARCHEM!", "MARCHEM!" },
+    { "6️⃣ ;h STS CENTRAL!", "STS CENTRAL!" },
+    { "7️⃣ ;h Ao abrir o portão", "Ao abrir o portão, continência a mim. STS a direita." },
+    { "8️⃣ ;h Falar sem permissão (-0,5)", "Se falar sem a minha permissão, vai perder 0,5 pontos." },
+    { "9️⃣ ;h Proibido violão/moto/gracinhas", "Não vou aceitar o uso de violão, moto, e não vou tolerar gracinhas." },
+    { "🔟 ;h Fila atrás do clone", "Assim que terminar o time, faça uma fila atrás do meu clone." },
 })
 
 -- TIMER / COUNTDOWN 100, 120, 180
@@ -378,8 +379,8 @@ addHButtons(TreTab, {
     { "📏 ;h STS!", "STS!" },
     { "💬 ;h PPA!", "PPA!" },
     { "🛑 ;h PAREM!", "PAREM!" },
-    { "🪖 ;h Ao abrir o portão", "Ao abrir o portão, o brasão fica à direita." },
-    { "🚫 ;h Proibido violão/moto/gracinhas", "Não vou aceitar pegando o violão, moto, e não vou tolerar gracinhas." },
+    { "🪖 ;h Ao abrir o portão", "Ao abrir o portão, continência a mim. STS a direita." },
+    { "🚫 ;h Proibido violão/moto/gracinhas", "Não vou aceitar o uso de violão, moto, e não vou tolerar gracinhas." },
     { "⚠️ ;h Falar sem permissão (-0,5)", "Se falar sem a minha permissão, vai perder 0,5 pontos." },
 })
 
@@ -390,7 +391,8 @@ addHButtons(TreTab, {
     { "🏃 ;h Vamos para o parkour", "Vamos para o parkour!" },
     { "📋 ;h FILA ÚNICA (parkour)", "FILA ÚNICA!" },
     { "🚶 ;h MARCHEM (parkour)", "MARCHEM!" },
-    { "🟢 ;h Instruções linha verde (60s)", "Quem eu tocar na linha verde terá 60 segundos ao meu disparo para começar. Caiu, recomeça." },
+    { "🟢 ;h Quem eu tocar linha verde", "Quem eu tocar linha verde." },
+    { "⏱ ;h Ao timer", "Ao timer." },
 })
 
 for _, sec in ipairs({60, 100, 120, 180}) do
@@ -501,15 +503,17 @@ TreTab:CreateButton({
     end
 })
 
-reg(";h Meu nome é instrutor", ";h Meu nome é " .. getMe() .. ", vou ser o instrutor do treinamento físico.")
+reg(";h Meu nome é instrutor", ";h Meu nome é " .. getMe() .. ", vou ser o instrutor de vocês. boa sorte a todos!")
 reg(";h Vamos começar com JJ's ao timer", ";h Vamos começar com JJ's ao timer.")
 reg(";h Fila atrás do clone", ";h Assim que terminar o time, faça uma fila atrás do meu clone.")
 reg(";h PREPARAR PARA MARCHAR!", ";h PREPARAR PARA MARCHAR!")
 reg(";h MARCHEM!", ";h MARCHEM!")
 reg(";h STS CENTRAL!", ";h STS CENTRAL!")
-reg(";h Ao abrir o portão", ";h Ao abrir o portão, o brasão fica à direita.")
-reg(";h Proibido violão/moto/gracinhas", ";h Não vou aceitar pegando o violão, moto, e não vou tolerar gracinhas.")
+reg(";h Ao abrir o portão", ";h Ao abrir o portão, continência a mim. STS a direita.")
+reg(";h Proibido violão/moto/gracinhas", ";h Não vou aceitar o uso de violão, moto, e não vou tolerar gracinhas.")
 reg(";h Falar sem permissão (-0,5)", ";h Se falar sem a minha permissão, vai perder 0,5 pontos.")
+reg(";h Quem eu tocar linha verde", ";h Quem eu tocar linha verde.")
+reg(";h Ao timer", ";h Ao timer.")
 reg(";clone (criar clone)", ";clone")
 reg(";clr (remover clone)", ";clr")
 reg(";countdown 100", ";countdown 100")
